@@ -3,14 +3,14 @@
     "slug": "kittyengine-development-timeline",
     "title": "KittyEngine Development Timeline",
     "summary": "Chronological feature development timeline across all generations of the KittyEngine chess engine (V1 through V5).",
-    "date": "2026-10-31",
+    "date": "2026-11-07",
     "tags": [
       "C++",
       "Software Engineering",
       "Chess Engine",
       "Performance"
     ],
-    "readingTime": "6 min read",
+    "readingTime": "8 min read",
     "file": "articles/kittyengine-development-timeline.md"
   },
   {

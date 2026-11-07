@@ -3,29 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Evan Hyd | Tech Blog & Engineering Notes</title>
-  <meta name="description" content="Welcome to my box. I am not an NPC.">
+  <title>Evan He | Systems, C++, & Engineering Notes</title>
+  <meta name="description" content="Personal blog of Evan He: Software Engineering, Cat Lover, Pseudo-Value Investor. Welcome to my box. I am not an NPC.">
   <meta name="color-scheme" content="light dark">
   
-  <!-- Prevent Flash of Unstyled Theme (FOUC) per modern web best practices -->
+  <!-- Prevent Flash of Unstyled Theme (FOUC) -->
   <script>
     (function() {
       try {
         const theme = localStorage.getItem("color-scheme") || "light dark";
         document.querySelector('meta[name="color-scheme"]').content = theme;
+        if (theme === 'dark') document.documentElement.setAttribute('data-theme-active', 'dark');
+        else if (theme === 'light') document.documentElement.setAttribute('data-theme-active', 'light');
+        else document.documentElement.setAttribute('data-theme-active', 'system');
       } catch (e) {}
     })();
   </script>
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Prism.js Syntax Highlighting Styles -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
-  
-  <!-- Site Styles -->
+  <!-- Site Styles (Zero External Dependencies, 100% Self-Contained) -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,223 +29,230 @@
     <div id="reading-progress-bar"></div>
   </div>
 
-  <!-- Navigation / Header -->
+  <!-- Minimalist Site Header -->
   <header class="site-header">
-    <div class="container header-inner">
-      <a href="#/" class="brand-logo" aria-label="Evan Hyd Home">
-        <img src="Image/avatar.png" alt="Evan Hyd" class="brand-avatar">
-        <span class="logo-name">Evan Hyd</span>
+    <div class="site-container header-inner">
+      <a href="#/" class="brand-link" aria-label="Evan He Home">
+        <img src="Image/avatar.png" alt="Evan He" class="brand-avatar">
+        <span class="brand-name">Evan He</span>
       </a>
 
-      <nav class="nav-links">
-        <a href="#/" class="nav-link active" id="nav-articles">Articles</a>
-        <a href="#/about" class="nav-link" id="nav-about">About</a>
-        <a href="https://github.com/evanhyd" target="_blank" rel="noopener noreferrer" class="nav-link github-link" title="GitHub Profile">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+      <nav class="site-nav">
+        <a href="#/" class="nav-item active" id="nav-articles">Articles</a>
+        <a href="#/about" class="nav-item" id="nav-about">About</a>
+        <a href="https://github.com/evanhyd" target="_blank" rel="noopener noreferrer" class="nav-item nav-ext-link" title="GitHub Profile">
+          GitHub
+          <svg class="ext-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
           </svg>
         </a>
 
-        <!-- Modern Tri-State Theme Selector -->
-        <div class="theme-switch-wrapper">
-          <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle color theme" title="Switch Theme (System / Light / Dark)">
-            <span class="theme-icon icon-system">⚙️</span>
-            <span class="theme-icon icon-sun">☀️</span>
-            <span class="theme-icon icon-moon">🌙</span>
-            <span class="theme-label" id="theme-label">Auto</span>
-          </button>
-        </div>
+        <!-- Sleek Theme Toggle -->
+        <button id="theme-toggle-btn" class="theme-btn" aria-label="Toggle theme" title="Toggle theme (System / Light / Dark)">
+          <svg class="theme-icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label" class="sr-only">Auto</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="container main-content" id="app">
+  <main class="site-container main-content" id="app">
+    
     <!-- VIEW: Home / Articles List -->
     <section id="view-home" class="view-section">
-      <!-- Hero Banner -->
-      <div class="hero-card">
-        <div class="hero-avatar">
-          <img src="Image/avatar.png" alt="Evan Hyd" class="hero-avatar-img">
+      <!-- Human, Personal Intro Header -->
+      <header class="personal-intro">
+        <div class="intro-profile">
+          <img src="Image/avatar.png" alt="Evan He" class="intro-avatar">
+          <div class="intro-details">
+            <h1 class="intro-title">Evan He</h1>
+            <p class="intro-bio">
+              Software Engineering, Cat Lover, Pseudo-Value Investor.
+            </p>
+            <p class="intro-tagline">
+              Welcome to my box. I am not an NPC.
+            </p>
+          </div>
         </div>
-        <div class="hero-body">
-          <h1 class="hero-title">Evan Hyd</h1>
-          <p class="hero-tagline">Welcome to my box. I am not an NPC.</p>
-        </div>
-      </div>
+      </header>
 
-      <!-- Search & Filters Bar -->
-      <div class="filter-controls">
-        <div class="search-box">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <!-- Minimal Search & Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="article-search" placeholder="Search articles by title, tag, or content..." aria-label="Search articles">
+          <input type="text" id="article-search" placeholder="Search posts by title, tag, or topic..." aria-label="Search articles">
           <button id="search-clear" class="search-clear" aria-label="Clear search" hidden>&times;</button>
         </div>
 
-        <div class="filter-row">
-          <div class="tags-filter" id="tags-filter" role="group" aria-label="Filter by tag">
-            <button class="tag-pill active" data-tag="all">All</button>
-            <!-- Dynamic tags populated via JS -->
-          </div>
-
-          <div class="sort-wrapper">
-            <label for="sort-select" class="sort-label">Sort:</label>
-            <select id="sort-select" class="sort-select">
-              <option value="date-desc">Newest First</option>
-              <option value="date-asc">Oldest First</option>
-              <option value="reading-time">Reading Time</option>
-              <option value="title">Title (A-Z)</option>
-            </select>
-          </div>
+        <div class="tags-row" id="tags-filter" role="group" aria-label="Filter by tag">
+          <!-- Dynamically populated tags via JS -->
         </div>
+
+        <!-- Hidden sort select to retain JS compatibility -->
+        <select id="sort-select" class="sr-only" aria-hidden="true" tabindex="-1">
+          <option value="date-desc" selected>Newest First</option>
+        </select>
       </div>
 
-      <!-- Articles Count Status -->
-      <div class="results-info">
-        <span id="results-count">Loading articles...</span>
+      <div class="list-status">
+        <span id="results-count" class="results-count"></span>
       </div>
 
-      <!-- Articles Grid -->
-      <div id="articles-grid" class="articles-grid">
+      <!-- Chronological Articles Stream -->
+      <div id="articles-grid" class="articles-list">
         <!-- Rendered via app.js -->
       </div>
     </section>
 
     <!-- VIEW: Article Reader -->
     <article id="view-article" class="view-section" hidden>
-      <div class="article-top-bar">
+      <div class="article-top-nav">
         <a href="#/" class="back-link">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Back to all articles
+          <span class="back-arrow">&larr;</span> All articles
         </a>
-        <div class="article-actions">
-          <button id="copy-article-link-btn" class="action-btn" title="Copy article link">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
-            <span id="copy-link-text">Share</span>
-          </button>
-        </div>
+        <button id="copy-article-link-btn" class="share-btn" title="Copy article link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span id="copy-link-text">Share</span>
+        </button>
       </div>
 
       <header class="article-header">
-        <div class="article-author-row">
-          <a href="https://github.com/evanhyd" target="_blank" rel="noopener noreferrer" class="article-author-link" title="Evan Hyd on GitHub">
-            <img src="Image/avatar.png" alt="Evan Hyd" class="article-author-avatar">
-            <span class="article-author-name">Evan Hyd</span>
-          </a>
-          <span class="author-meta-divider">•</span>
-          <div class="article-meta-row">
-            <span id="article-date" class="meta-item">📅 Date</span>
-            <span class="meta-dot">•</span>
-            <span id="article-reading-time" class="meta-item">⏱️ Reading Time</span>
-          </div>
-        </div>
         <h1 id="article-title" class="article-headline">Article Title</h1>
-        <div id="article-tags" class="article-tags-container"></div>
+        
+        <div class="article-meta-line">
+          <div class="article-author-meta">
+            <img src="Image/avatar.png" alt="Evan He" class="author-micro-avatar">
+            <span>Evan He</span>
+          </div>
+          <span class="meta-dot">&bull;</span>
+          <time id="article-date">Date</time>
+          <span class="meta-dot">&bull;</span>
+          <span id="article-reading-time">Reading Time</span>
+        </div>
+
+        <div id="article-tags" class="article-tags-row"></div>
       </header>
 
-      <div class="article-layout">
+      <div class="article-main-layout">
         <!-- Main Markdown Content -->
         <div id="article-body" class="markdown-body">
-          <div class="loading-spinner">Loading article...</div>
+          <div class="loading-state">Loading article...</div>
         </div>
 
-        <!-- Sticky Table of Contents -->
+        <!-- Sticky Minimal Table of Contents -->
         <aside class="article-toc-sidebar" id="article-toc-sidebar">
-          <div class="toc-sticky-box">
-            <h3 class="toc-title">On this page</h3>
-            <nav id="table-of-contents" class="toc-nav">
-              <!-- Dynamically populated from h2/h3 -->
-            </nav>
+          <div class="toc-container">
+            <h4 class="toc-heading">Contents</h4>
+            <nav id="table-of-contents" class="toc-list"></nav>
           </div>
         </aside>
       </div>
 
       <!-- Next / Prev Article Navigation -->
-      <footer class="article-footer">
-        <div class="article-nav-cards">
-          <div id="prev-article-card" class="article-nav-card prev-card"></div>
-          <div id="next-article-card" class="article-nav-card next-card"></div>
+      <footer class="article-footer-nav">
+        <div class="article-nav-pair">
+          <div id="prev-article-card" class="nav-entry nav-prev"></div>
+          <div id="next-article-card" class="nav-entry nav-next"></div>
         </div>
       </footer>
     </article>
 
-    <!-- VIEW: About Page & Article Publishing Guide -->
+    <!-- VIEW: About Page -->
     <section id="view-about" class="view-section" hidden>
-      <div class="about-card">
-        <h2>About This Blog</h2>
-        <p>
-          Welcome to my digital garden! This site hosts articles, snippets, and deep-dives on Modern C++, algorithms, and systems engineering.
-        </p>
+      <div class="about-container">
+        <header class="about-header">
+          <img src="Image/avatar.png" alt="Evan He" class="about-avatar">
+          <div>
+            <h1 class="about-title">Evan He</h1>
+            <p class="about-subtitle">Software Engineering &bull; Cat Lover &bull; Pseudo-Value Investor</p>
+          </div>
+        </header>
 
-        <hr class="divider">
+        <div class="about-content markdown-body">
+          <blockquote>
+            "Welcome to my box, I am not an NPC."
+          </blockquote>
 
-        <h3>✨ How Automatic Article Publishing Works</h3>
-        <p>
-          Adding new articles is completely frictionless:
-        </p>
-        <ol class="publishing-steps">
-          <li>
-            <strong>Add a Markdown file</strong> in the <code>articles/</code> directory (e.g. <code>articles/my-new-post.md</code> or a subfolder like <code>articles/my-topic/README.md</code>).
-          </li>
-          <li>
-            <strong>(Optional) Add frontmatter</strong> at the top of your markdown file:
-            <pre><code class="language-markdown">---
-title: My Cool Algorithm
-date: 2026-11-01
-tags: ["C++", "Algorithms"]
-summary: Quick explanation of how this works.
----</code></pre>
-            <em>If you omit frontmatter, the site automatically uses your first <code># Heading</code> as the title and computes the summary and reading time automatically!</em>
-          </li>
-          <li>
-            <strong>Git commit and push</strong> to GitHub:
-            <pre><code class="language-bash">git add .
-git commit -m "Add new article: My Cool Algorithm"
-git push</code></pre>
-          </li>
-          <li>
-            <strong>GitHub Actions does the rest!</strong> The automated workflow rebuilds <code>articles.json</code> and deploys your updated blog to GitHub Pages immediately.
-          </li>
-        </ol>
+          <p>
+            I graduated with a Software Engineering degree from the University of Waterloo, focusing on low-level real-time systems and modern C++ performance.
+          </p>
 
-        <div class="tip-box">
-          <strong>💡 Local Offline Preview:</strong> Run <code>npm run dev</code> or <code>node build-index.js</code> to test locally anytime!
+          <p>
+            In my free time, I build chess engines, play games like League of Legends and Dead by Daylight. Big fan of video game hacking and Japanese light novels, manga, and anime.
+          </p>
+
+          <p>
+            I am a Boglehead mixed with value investing philosophy (yes, they are a bit conflicted with each other, I know). The dream is having crazy high passive income and AI to play games for me because I'm lazy.
+          </p>
+
+          <h2>KittyEngine V5 Live</h2>
+          <div class="lichess-widget-box">
+            <div class="lichess-widget-header">
+              <div class="lichess-widget-title-row">
+                <span class="lichess-widget-title">KittyEngineV5</span>
+                <span id="lichess-status-badge" class="lichess-status-badge status-idle">Checking...</span>
+              </div>
+              <div id="lichess-match-info" class="lichess-match-info"></div>
+            </div>
+            <div id="lichess-board-container" class="lichess-board-container">
+              <div class="loading-state">Checking live board...</div>
+            </div>
+            <div class="lichess-widget-footer">
+              <a href="https://lichess.org/@/KittyEngineV5" target="_blank" rel="noopener noreferrer" class="lichess-ext-link">
+                Challenge or spectate on Lichess &rarr;
+              </a>
+            </div>
+          </div>
+
+          <h2>Career History</h2>
+          <ul class="work-history-list">
+            <li><span class="work-year">2025</span><span class="work-company">Bloomberg</span></li>
+            <li><span class="work-year">2024</span><span class="work-company">Ford Motor Company</span></li>
+            <li><span class="work-year">2023</span><span class="work-company">Ford Motor Company</span></li>
+            <li><span class="work-year">2023</span><span class="work-company">Behaviour Interactive</span></li>
+            <li><span class="work-year">2022</span><span class="work-company">Huawei</span></li>
+          </ul>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- Clean, Quiet Footer -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© <span id="current-year"></span> Evan Hyd • Powered by GitHub Pages</p>
-      <div class="footer-links">
-        <a href="#/">Articles</a>
-        <a href="#/about">Publishing Guide</a>
-        <a href="https://github.com/evanhyd" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <div class="site-container footer-inner">
+      <div class="footer-copy">
+        &copy; <span id="current-year"></span> Evan He
       </div>
     </div>
   </footer>
 
-  <!-- Marked.js for fast Markdown Parsing -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-  <!-- Prism.js for Code Highlighting -->
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-c.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-cpp.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-bash.min.js"></script>
+  <!-- Local Self-Contained Libraries (Zero External CDNs/Network Requests) -->
+  <script src="lib/marked.min.js"></script>
+  <script src="lib/prism.min.js"></script>
   
   <!-- Application Script -->
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /**
- * Evan Hyd Blog & Portfolio Application
- * Single Page Architecture with Markdown Reader & Dynamic Index
+ * Evan He Blog & Engineering Notes
+ * Clean, Editorial, Single Page Architecture
  */
 
 (function () {
@@ -20,6 +20,7 @@
   const viewAbout = document.getElementById('view-about');
   const navArticles = document.getElementById('nav-articles');
   const navAbout = document.getElementById('nav-about');
+  const siteContainer = document.querySelector('.site-container.main-content');
 
   const articlesGrid = document.getElementById('articles-grid');
   const resultsCount = document.getElementById('results-count');
@@ -60,48 +61,52 @@
       if (theme === 'dark') {
         meta.content = 'dark';
         document.documentElement.setAttribute('data-theme-active', 'dark');
-        themeLabel.textContent = 'Dark';
+        if (themeLabel) themeLabel.textContent = 'Dark';
       } else if (theme === 'light') {
         meta.content = 'light';
         document.documentElement.setAttribute('data-theme-active', 'light');
-        themeLabel.textContent = 'Light';
+        if (themeLabel) themeLabel.textContent = 'Light';
       } else {
         meta.content = 'light dark';
         document.documentElement.setAttribute('data-theme-active', 'system');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        themeLabel.textContent = `Auto (${systemPrefersDark ? 'Dark' : 'Light'})`;
+        if (themeLabel) themeLabel.textContent = 'Auto';
+      }
+      if (viewAbout && !viewAbout.hidden) {
+        loadLichessGame();
       }
     }
 
     applyTheme(stored || 'system');
 
-    themeToggleBtn.addEventListener('click', () => {
-      const current = localStorage.getItem('color-scheme');
-      let next;
-      if (!current || current === 'light dark') {
-        next = 'dark';
-      } else if (current === 'dark') {
-        next = 'light';
-      } else {
-        next = 'system';
-      }
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const current = localStorage.getItem('color-scheme');
+        let next;
+        if (!current || current === 'light dark') {
+          next = 'dark';
+        } else if (current === 'dark') {
+          next = 'light';
+        } else {
+          next = 'system';
+        }
 
-      if (next === 'system') {
-        localStorage.removeItem('color-scheme');
-      } else {
-        localStorage.setItem('color-scheme', next);
-      }
-      applyTheme(next);
-    });
+        if (next === 'system') {
+          localStorage.removeItem('color-scheme');
+        } else {
+          localStorage.setItem('color-scheme', next);
+        }
+        applyTheme(next);
+      });
+    }
 
-    // Listen for cross-tab storage changes
+    // Cross-tab sync
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme') {
         applyTheme(e.newValue || 'system');
       }
     });
 
-    // Listen for OS system theme changes
+    // OS matchMedia listener
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       if (!localStorage.getItem('color-scheme')) {
         applyTheme('system');
@@ -122,17 +127,18 @@
       handleRoute();
     } catch (err) {
       console.error(err);
-      resultsCount.textContent = 'Unable to load articles index. Please ensure articles.json is present.';
+      if (resultsCount) resultsCount.textContent = 'Unable to load articles index.';
       articlesGrid.innerHTML = `
         <div class="empty-state">
           <h3>Failed to load articles</h3>
-          <p>If you're previewing locally, run <code>node build-index.js</code> or <code>npx serve .</code></p>
+          <p>Please ensure <code>articles.json</code> is generated.</p>
         </div>
       `;
     }
   }
 
   function buildTagFilters() {
+    if (!tagsFilterContainer) return;
     const tagCounts = {};
     articles.forEach(art => {
       (art.tags || []).forEach(t => {
@@ -141,17 +147,17 @@
     });
 
     const tags = Object.keys(tagCounts).sort();
-    let html = `<button class="tag-pill ${activeTag === 'all' ? 'active' : ''}" data-tag="all">All (${articles.length})</button>`;
+    let html = `<button class="tag-btn ${activeTag === 'all' ? 'active' : ''}" data-tag="all">all (${articles.length})</button>`;
     tags.forEach(tag => {
       const isActive = activeTag.toLowerCase() === tag.toLowerCase();
-      html += `<button class="tag-pill ${isActive ? 'active' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${tagCounts[tag]})</button>`;
+      html += `<button class="tag-btn ${isActive ? 'active' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
     });
     tagsFilterContainer.innerHTML = html;
 
-    tagsFilterContainer.querySelectorAll('.tag-pill').forEach(btn => {
+    tagsFilterContainer.querySelectorAll('.tag-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         activeTag = btn.dataset.tag;
-        tagsFilterContainer.querySelectorAll('.tag-pill').forEach(b => b.classList.remove('active'));
+        tagsFilterContainer.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         applyFiltersAndSort();
       });
@@ -166,60 +172,89 @@
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch = !q || 
         art.title.toLowerCase().includes(q) || 
-        art.summary.toLowerCase().includes(q) ||
+        (art.summary && art.summary.toLowerCase().includes(q)) ||
         (art.tags && art.tags.some(t => t.toLowerCase().includes(q)));
 
       return matchesTag && matchesSearch;
     });
 
-    // Sorting
-    filteredArticles.sort((a, b) => {
-      if (currentSort === 'date-desc') return new Date(b.date) - new Date(a.date);
-      if (currentSort === 'date-asc') return new Date(a.date) - new Date(b.date);
-      if (currentSort === 'title') return a.title.localeCompare(b.title);
-      if (currentSort === 'reading-time') {
-        const getMins = str => parseInt(str, 10) || 0;
-        return getMins(b.readingTime) - getMins(a.readingTime);
-      }
-      return 0;
-    });
+    // Sort: newest first
+    filteredArticles.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    renderArticlesGrid();
+    renderArticlesList();
   }
 
-  function renderArticlesGrid() {
-    resultsCount.textContent = `Showing ${filteredArticles.length} of ${articles.length} articles`;
+  function renderArticlesList() {
+    const isFiltered = searchQuery.trim() !== '' || activeTag !== 'all';
+    
+    if (resultsCount) {
+      if (isFiltered) {
+        resultsCount.textContent = `Showing ${filteredArticles.length} of ${articles.length} posts`;
+      } else {
+        resultsCount.textContent = '';
+      }
+    }
 
     if (filteredArticles.length === 0) {
       articlesGrid.innerHTML = `
         <div class="empty-state">
           <h3>No articles found</h3>
-          <p>Try searching for a different keyword or resetting your tag filter.</p>
+          <p>No posts match the current filter. Try clearing the search or tag.</p>
         </div>
       `;
       return;
     }
 
-    articlesGrid.innerHTML = filteredArticles.map(art => {
-      const tagsHtml = (art.tags || [])
-        .map(t => `<span class="card-tag">${escapeHtml(t)}</span>`)
-        .join('');
+    // Group posts by Year
+    const groups = {};
+    filteredArticles.forEach(art => {
+      let year = 'Recent';
+      if (art.date) {
+        const match = art.date.match(/^(\d{4})/);
+        if (match) year = match[1];
+      }
+      if (!groups[year]) groups[year] = [];
+      groups[year].push(art);
+    });
 
-      return `
-        <article class="article-card" data-slug="${escapeHtml(art.slug)}" onclick="location.hash='#/article/${encodeURIComponent(art.slug)}'">
-          <div class="card-header-meta">
-            <time datetime="${art.date}">📅 ${formatDate(art.date)}</time>
-            <span class="card-reading-time">⏱️ ${escapeHtml(art.readingTime || '2 min')}</span>
+    const years = Object.keys(groups).sort((a, b) => {
+      if (a === 'Recent') return -1;
+      if (b === 'Recent') return 1;
+      return b.localeCompare(a);
+    });
+
+    let html = '';
+    years.forEach(year => {
+      const postsInYear = groups[year];
+      html += `
+        <section class="year-group">
+          <h2 class="year-heading">${escapeHtml(year)}</h2>
+          <div class="posts-group">
+            ${postsInYear.map(art => {
+              const tagsHtml = (art.tags || [])
+                .map(t => `<span class="post-tag-badge">${escapeHtml(t)}</span>`)
+                .join(' ');
+
+              return `
+                <article class="post-row" data-slug="${escapeHtml(art.slug)}" onclick="location.hash='#/article/${encodeURIComponent(art.slug)}'">
+                  <div class="post-header-line">
+                    <a href="#/article/${encodeURIComponent(art.slug)}" class="post-title-link" onclick="event.stopPropagation()">${escapeHtml(art.title)}</a>
+                    <time class="post-date-tag" datetime="${art.date}">${formatListDate(art.date)}</time>
+                  </div>
+                  ${art.summary ? `<p class="post-summary-text">${escapeHtml(art.summary)}</p>` : ''}
+                  <div class="post-meta-sub">
+                    ${tagsHtml}
+                    ${art.readingTime ? `<span class="post-reading-indicator">&bull; ${escapeHtml(art.readingTime)}</span>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
-          <h2 class="card-title">${escapeHtml(art.title)}</h2>
-          <p class="card-summary">${escapeHtml(art.summary)}</p>
-          <div class="card-footer">
-            <div class="card-tags">${tagsHtml}</div>
-            <span class="card-read-more">Read →</span>
-          </div>
-        </article>
+        </section>
       `;
-    }).join('');
+    });
+
+    articlesGrid.innerHTML = html;
   }
 
   /* ==========================================================================
@@ -228,7 +263,6 @@
   async function openArticle(slug) {
     const article = articles.find(a => a.slug === slug);
     if (!article) {
-      // Fallback: try to guess filepath
       currentArticle = { slug, title: slug, file: `articles/${slug}.md` };
     } else {
       currentArticle = article;
@@ -238,20 +272,21 @@
     viewHome.hidden = true;
     viewAbout.hidden = true;
     viewArticle.hidden = false;
+    if (siteContainer) siteContainer.classList.add('wide-container');
     navArticles.classList.remove('active');
     navAbout.classList.remove('active');
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    // Set Header
+    // Set Header Info
     articleTitle.textContent = currentArticle.title || 'Loading...';
-    articleDate.textContent = `📅 ${currentArticle.date ? formatDate(currentArticle.date) : 'Recently'}`;
-    articleReadingTime.textContent = `⏱️ ${currentArticle.readingTime || '2 min read'}`;
+    articleDate.textContent = currentArticle.date ? formatFullDate(currentArticle.date) : 'Recently';
+    articleReadingTime.textContent = currentArticle.readingTime || '2 min read';
 
     articleTags.innerHTML = (currentArticle.tags || [])
-      .map(t => `<span class="badge badge-accent">${escapeHtml(t)}</span>`)
+      .map(t => `<span class="badge-tag">${escapeHtml(t)}</span>`)
       .join('');
 
-    articleBody.innerHTML = '<div class="loading-spinner">Loading article content...</div>';
+    articleBody.innerHTML = '<div class="loading-state">Loading article...</div>';
     tocNav.innerHTML = '';
 
     try {
@@ -260,14 +295,14 @@
       if (!res.ok) throw new Error(`Could not load ${filePath}`);
       const rawMarkdown = await res.text();
 
-      // Strip YAML frontmatter if present
+      // Strip YAML frontmatter
       const cleanMarkdown = rawMarkdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
 
       // Parse with Marked
       const html = marked.parse(cleanMarkdown);
       articleBody.innerHTML = html;
 
-      // Enhance Code Blocks & Syntax Highlight
+      // Code blocks & TOC
       enhanceCodeBlocks();
       buildTableOfContents();
       setupNextPrevNavigation(slug);
@@ -290,8 +325,7 @@
       const code = pre.querySelector('code');
       if (!code) return;
 
-      // Detect language
-      let lang = 'text';
+      let lang = 'code';
       for (const cls of code.classList) {
         if (cls.startsWith('language-')) {
           lang = cls.replace('language-', '');
@@ -299,7 +333,6 @@
         }
       }
 
-      // Create custom wrapper
       const wrapper = document.createElement('div');
       wrapper.className = 'code-block-wrapper';
 
@@ -314,7 +347,6 @@
       wrapper.appendChild(header);
       wrapper.appendChild(pre);
 
-      // Copy Button logic
       const copyBtn = header.querySelector('.copy-code-btn');
       copyBtn.addEventListener('click', async () => {
         try {
@@ -327,19 +359,19 @@
       });
     });
 
-    // Run Prism syntax highlight
     if (window.Prism) {
       Prism.highlightAllUnder(articleBody);
     }
   }
 
   function buildTableOfContents() {
+    const tocSidebar = document.getElementById('article-toc-sidebar');
     const headings = articleBody.querySelectorAll('h2, h3');
     if (headings.length === 0) {
-      document.getElementById('article-toc-sidebar').style.display = 'none';
+      if (tocSidebar) tocSidebar.style.display = 'none';
       return;
     }
-    document.getElementById('article-toc-sidebar').style.display = 'block';
+    if (tocSidebar) tocSidebar.style.display = 'block';
 
     let tocHtml = '';
     headings.forEach((h, index) => {
@@ -355,7 +387,6 @@
     });
     tocNav.innerHTML = tocHtml;
 
-    // Smooth scroll for TOC links
     tocNav.querySelectorAll('.toc-item').forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -372,8 +403,8 @@
   function setupNextPrevNavigation(slug) {
     const currentIndex = articles.findIndex(a => a.slug === slug);
     if (currentIndex === -1) {
-      prevArticleCard.innerHTML = '';
-      nextArticleCard.innerHTML = '';
+      prevArticleCard.style.display = 'none';
+      nextArticleCard.style.display = 'none';
       return;
     }
 
@@ -383,8 +414,8 @@
     if (prevArticle) {
       prevArticleCard.style.display = 'block';
       prevArticleCard.innerHTML = `
-        <div class="nav-direction">← Previous Post</div>
-        <div class="nav-article-title">${escapeHtml(prevArticle.title)}</div>
+        <div class="nav-dir-label">&larr; Older Post</div>
+        <div class="nav-entry-title">${escapeHtml(prevArticle.title)}</div>
       `;
       prevArticleCard.onclick = () => {
         location.hash = `#/article/${encodeURIComponent(prevArticle.slug)}`;
@@ -396,14 +427,85 @@
     if (nextArticle) {
       nextArticleCard.style.display = 'block';
       nextArticleCard.innerHTML = `
-        <div class="nav-direction" style="text-align: right;">Next Post →</div>
-        <div class="nav-article-title" style="text-align: right;">${escapeHtml(nextArticle.title)}</div>
+        <div class="nav-dir-label" style="text-align: right;">Newer Post &rarr;</div>
+        <div class="nav-entry-title" style="text-align: right;">${escapeHtml(nextArticle.title)}</div>
       `;
       nextArticleCard.onclick = () => {
         location.hash = `#/article/${encodeURIComponent(nextArticle.slug)}`;
       };
     } else {
       nextArticleCard.style.display = 'none';
+    }
+  }
+
+  /* ==========================================================================
+     Lichess Live Engine Embed
+     ========================================================================== */
+  async function loadLichessGame() {
+    const container = document.getElementById('lichess-board-container');
+    const badge = document.getElementById('lichess-status-badge');
+    const matchInfo = document.getElementById('lichess-match-info');
+    if (!container) return;
+
+    try {
+      const res = await fetch('https://lichess.org/api/user/KittyEngineV5/current-game', {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Could not fetch current game');
+      const data = await res.json();
+
+      const isLive = data.status === 'started' || data.status === 'created' || (!data.winner && data.status !== 'mate' && data.status !== 'draw' && data.status !== 'resign');
+      const isDark = document.documentElement.getAttribute('data-theme-active') === 'dark' || 
+        (document.documentElement.getAttribute('data-theme-active') === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const bgParam = isDark ? 'dark' : 'light';
+
+      if (badge) {
+        if (isLive) {
+          badge.className = 'lichess-status-badge status-live';
+          badge.innerHTML = '<span class="live-dot"></span> Live Now';
+        } else {
+          badge.className = 'lichess-status-badge status-idle';
+          badge.textContent = 'Last Match';
+        }
+      }
+
+      const white = data.players?.white?.user?.name || 'White';
+      const whiteRating = data.players?.white?.rating ? `(${data.players.white.rating})` : '';
+      const black = data.players?.black?.user?.name || 'Black';
+      const blackRating = data.players?.black?.rating ? `(${data.players.black.rating})` : '';
+      const speed = data.speed ? data.speed.toUpperCase() : 'CHESS';
+      const resultText = data.winner ? ` • ${data.winner.toUpperCase()} won (${data.status})` : (isLive ? ' • In Progress' : '');
+
+      if (matchInfo) {
+        matchInfo.textContent = `${white} ${whiteRating} vs ${black} ${blackRating} [${speed}${resultText}]`;
+      }
+
+      const existingIframe = container.querySelector('iframe');
+      const targetSrc = `https://lichess.org/embed/game/${encodeURIComponent(data.id)}?theme=brown&bg=${bgParam}`;
+      if (!existingIframe || existingIframe.dataset.gameId !== data.id) {
+        container.innerHTML = `
+          <iframe 
+            src="${targetSrc}" 
+            data-game-id="${encodeURIComponent(data.id)}"
+            width="100%" 
+            height="390" 
+            frameborder="0" 
+            allowtransparency="true"
+            title="KittyEngineV5 Lichess Game"
+            loading="lazy">
+          </iframe>
+        `;
+      }
+    } catch (err) {
+      console.warn('Lichess live widget error:', err);
+      if (badge) badge.textContent = 'Offline';
+      if (container && !container.querySelector('iframe')) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 2rem;">
+            <p>Could not reach Lichess API. Check <a href="https://lichess.org/@/KittyEngineV5" target="_blank" rel="noopener noreferrer">@KittyEngineV5</a> on Lichess.</p>
+          </div>
+        `;
+      }
     }
   }
 
@@ -417,10 +519,12 @@
       viewHome.hidden = true;
       viewArticle.hidden = true;
       viewAbout.hidden = false;
+      if (siteContainer) siteContainer.classList.remove('wide-container');
       navArticles.classList.remove('active');
       navAbout.classList.add('active');
       readingProgressBar.style.width = '0%';
       window.scrollTo({ top: 0, behavior: 'instant' });
+      loadLichessGame();
     } else if (hash.startsWith('#/article/')) {
       const slug = decodeURIComponent(hash.slice('#/article/'.length));
       openArticle(slug);
@@ -429,6 +533,7 @@
       viewHome.hidden = false;
       viewArticle.hidden = true;
       viewAbout.hidden = true;
+      if (siteContainer) siteContainer.classList.remove('wide-container');
       navArticles.classList.add('active');
       navAbout.classList.remove('active');
       readingProgressBar.style.width = '0%';
@@ -451,35 +556,35 @@
     }
   });
 
-  // Search Input handler
-  searchInput.addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    searchClearBtn.hidden = !searchQuery;
-    applyFiltersAndSort();
-  });
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchClearBtn) searchClearBtn.hidden = !searchQuery;
+      applyFiltersAndSort();
+    });
+  }
 
-  searchClearBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    searchQuery = '';
-    searchClearBtn.hidden = true;
-    searchInput.focus();
-    applyFiltersAndSort();
-  });
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClearBtn.hidden = true;
+      searchInput.focus();
+      applyFiltersAndSort();
+    });
+  }
 
-  sortSelect.addEventListener('change', (e) => {
-    currentSort = e.target.value;
-    applyFiltersAndSort();
-  });
-
-  copyLinkBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      copyLinkText.textContent = 'Copied!';
-      setTimeout(() => { copyLinkText.textContent = 'Share'; }, 2000);
-    } catch (e) {
-      copyLinkText.textContent = 'Failed';
-    }
-  });
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyLinkText.textContent = 'Copied!';
+        setTimeout(() => { copyLinkText.textContent = 'Share'; }, 2000);
+      } catch (e) {
+        copyLinkText.textContent = 'Failed';
+      }
+    });
+  }
 
   window.addEventListener('hashchange', handleRoute);
 
@@ -494,7 +599,21 @@
       .replace(/'/g, '&#039;');
   }
 
-  function formatDate(dateStr) {
+  function formatListDate(dateStr) {
+    if (!dateStr) return '';
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+      return dateStr;
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
+  function formatFullDate(dateStr) {
     if (!dateStr) return '';
     try {
       const parts = dateStr.split('-');

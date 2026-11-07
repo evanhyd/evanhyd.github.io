@@ -1,6 +1,6 @@
 # evanhyd.github.io
 
-Personal tech blog, engineering digital garden, and portfolio website for **Evan Hyd**.
+Personal tech blog, engineering digital garden, and portfolio website for **Evan He**.
 
 Hosted live on GitHub Pages at: [https://evanhyd.github.io](https://evanhyd.github.io)
 

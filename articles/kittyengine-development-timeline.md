@@ -1,6 +1,6 @@
 ---
 title: "KittyEngine Development Timeline"
-date: 2026-10-31
+date: 2026-11-07
 tags: ["C++", "Software Engineering", "Chess Engine", "Performance"]
 summary: "Chronological feature development timeline across all generations of the KittyEngine chess engine (V1 through V5)."
 ---
@@ -9,10 +9,50 @@ A comprehensive chronological log of features, search algorithms, move generatio
 
 ## KittyEngine V5
 
+### 2026-11-07
+- Repository documentation updates & status badges
+
+### 2026-11-06
+- Transposition Table (TT) replacement policy: depth-comparison based schema
+- Path-dependent evaluation handling & transposition corruption fix
+- Static Exchange Evaluation (SEE): King-capture continuation guard
+- Aspiration window adjustment optimization with TT cached score substitution
+- Search configuration runtime parameter cleanup & micro-optimizations
+
+### 2026-11-05
+- Quiescence search Transposition Table probing and move ordering
+- Non-violent TT move filtering during quiescence search in non-check positions
+- Elimination of QSearch TT bound poisoning
+
+### 2026-11-04
+- Delayed move generation (deferred until after Reverse Futility Pruning & Null Move Pruning)
+- Quiescence search fixed-depth (depth 0) TT entry experiments
+- Build configuration & naming convention cleanup
+
+### 2026-11-03
+- NNUE evaluator: lazy updates implementation
+- NNUE weight & activation integer quantization
+- Configurable search parameters adjustable at startup
+
+### 2026-11-02
+- Memory corruption fix (eliminated dangling reference to expired stack frame memory)
+
+### 2026-11-01
+- Adaptive Null Move Pruning (NMP) based on search depth and static evaluation with safety guards
+- Transposition Table: dual-entry bucketing leveraging 64-byte cache line alignment
+- Transposition Table hit rate metrics & real-time telemetry
+- Threefold / draw repetition boundary relaxation in checkDraw
+- Staged move picker: memory safety fix in quiescence search
+- Root node forced TT storage
+- History pruning experimentation & safety guards
+- I/O throughput optimization
+
 ### 2026-10-31
-- Static Exchange Evaluation (SEE) pruning score normalization
-- Search initialization & runtime optimization
-- PV line and root move cleanup
+- isImproved heuristic flag integration across search prunings
+- staticScoreGained metric for enhanced Late Move Reduction (LMR) & Late Move Pruning (LMP)
+- Static Exchange Evaluation (SEE) pruning score normalization & promotion exclusion
+- Search initialization & runtime performance optimization
+- PV line and root move legacy cleanup
 
 ### 2026-10-30
 - Transposition table PV node replacement policy
