@@ -1,6 +1,6 @@
 ---
 title: "KittyEngine Development Timeline"
-date: 2026-11-07
+date: 2026-11-26
 tags: ["C++", "Software Engineering", "Chess Engine", "Performance"]
 summary: "Chronological feature development timeline across all generations of the KittyEngine chess engine (V1 through V5)."
 ---
@@ -9,12 +9,47 @@ A comprehensive chronological log of features, search algorithms, move generatio
 
 ## KittyEngine V5
 
+### 2026-11-26
+- Compile-time constant search depth constraints in configuration
+
+### 2026-11-25
+- NNUE architecture overhaul with bucketed L1 layer (transposed 4-byte chunk layout & bucketed weights)
+
+### 2026-11-22
+- Pairwise feature transformations in NNUE accumulator / L1 layer
+
+### 2026-11-20
+- NNUE HalfKA architecture refactoring with 8 material-partitioned output buckets
+
+### 2026-11-15
+- Adaptive time management: thinking time extension under strict deadline conditions
+
+### 2026-11-13
+- Internal Iterative Deepening (IID)
+- Transposition Table storage optimization: selective path-dependent draw exclusion
+- NNUE AVX2 SIMD forward-pass & evaluation policy vectorization
+- Time-control polling optimization: reduced timer-check overhead in search loop
+- NNUE HalfKA-HM architecture integration with 8 output buckets
+
+### 2026-11-11
+- Dual-bound time management (soft and hard timeup bounds)
+- Aspiration window parameter tuning
+
+### 2026-11-09
+- Percentage-based aspiration window expansion scaling
+- Singular extension heuristic optimization conditioned on isImproved flag
+
+### 2026-11-08
+- UCI selective depth (seldepth) reporting & maximum search ply tracking
+- Singular extension parameterization (configurable base margins & depth multipliers)
+- Terminal UI flushing intensity relaxation for increased search throughput
+
 ### 2026-11-07
-- Repository documentation updates & status badges
+- Singular Extension implementation in Negamax search
 
 ### 2026-11-06
 - Transposition Table (TT) replacement policy: depth-comparison based schema
-- Path-dependent evaluation handling & transposition corruption fix
+- Transposition Table path-dependent evaluation handling optimization
 - Static Exchange Evaluation (SEE): King-capture continuation guard
 - Aspiration window adjustment optimization with TT cached score substitution
 - Search configuration runtime parameter cleanup & micro-optimizations
@@ -34,15 +69,11 @@ A comprehensive chronological log of features, search algorithms, move generatio
 - NNUE weight & activation integer quantization
 - Configurable search parameters adjustable at startup
 
-### 2026-11-02
-- Memory corruption fix (eliminated dangling reference to expired stack frame memory)
-
 ### 2026-11-01
 - Adaptive Null Move Pruning (NMP) based on search depth and static evaluation with safety guards
 - Transposition Table: dual-entry bucketing leveraging 64-byte cache line alignment
 - Transposition Table hit rate metrics & real-time telemetry
 - Threefold / draw repetition boundary relaxation in checkDraw
-- Staged move picker: memory safety fix in quiescence search
 - Root node forced TT storage
 - History pruning experimentation & safety guards
 - I/O throughput optimization
