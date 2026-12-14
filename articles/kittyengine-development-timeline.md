@@ -1,6 +1,6 @@
 ---
 title: "KittyEngine Development Timeline"
-date: 2026-11-26
+date: 2026-12-13
 tags: ["C++", "Software Engineering", "Chess Engine", "Performance"]
 summary: "Chronological feature development timeline across all generations of the KittyEngine chess engine (V1 through V5)."
 ---
@@ -8,6 +8,37 @@ summary: "Chronological feature development timeline across all generations of t
 A comprehensive chronological log of features, search algorithms, move generation optimizations, board representations, and evaluation architectures implemented across every generation of **KittyEngine**, from the early C++ OOP prototype to modern NNUE-driven bitboard engines.
 
 ## KittyEngine V5
+
+### 2026-12-13
+- Sparse NNUE L1 inference via fused Pairwise CReLU with non-zero (NNZ) 4-byte chunk index extraction and a 256-entry compile-time lookup table
+- Transposition Table prefetching immediately after move execution
+
+### 2026-12-11
+- Check-giving move detection (`CheckInfo`) guarding Late Move Pruning (LMP) and Futility Pruning
+- UCI `movetime` support for bypassing soft timeup bounds
+
+### 2026-12-10
+- CLI `--ui` flag and `board` inspection command
+
+### 2026-12-09
+- Negative and double singular extensions
+
+### 2026-12-06
+- Move type annotation in the staged move picker
+- Elimination of redundant timeup checks in the search loop
+
+### 2026-12-05
+- Unreliable draw-check evaluation tagging to prevent threefold repetition scores from polluting history heuristics
+
+### 2026-12-04
+- Improved time management utilization & tighter time-control safety margins
+
+### 2026-12-03
+- Deferred move generation until after searching the Transposition Table move
+- Pawn correction history optimization
+
+### 2026-11-29
+- Correction history heuristic
 
 ### 2026-11-26
 - Compile-time constant search depth constraints in configuration
