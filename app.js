@@ -32,7 +32,8 @@
   const articleTitle = document.getElementById('article-title');
   const articleDate = document.getElementById('article-date');
   const articleReadingTime = document.getElementById('article-reading-time');
-  const articleViewsLink = document.getElementById('article-views-link');
+  const articleViewsDot = document.getElementById('article-views-dot');
+  const articleViewsWrap = document.getElementById('article-views-wrap');
   const articleViewsImg = document.getElementById('article-views-img');
   const articleTags = document.getElementById('article-tags');
   const articleBody = document.getElementById('article-body');
@@ -291,10 +292,19 @@
     articleDate.textContent = currentArticle.date ? formatFullDate(currentArticle.date) : 'Recently';
     articleReadingTime.textContent = currentArticle.readingTime || '2 min read';
 
-    if (articleViewsLink && articleViewsImg) {
-      const encodedSlug = encodeURIComponent(slug);
-      articleViewsLink.href = `https://hits.sh/evanhyd.github.io/articles/${encodedSlug}/`;
-      articleViewsImg.src = `https://hits.sh/evanhyd.github.io/articles/${encodedSlug}.svg?label=views&color=2563eb&labelColor=52525b`;
+    if (articleViewsWrap && articleViewsImg) {
+      articleViewsWrap.hidden = true;
+      if (articleViewsDot) articleViewsDot.hidden = true;
+      articleViewsImg.onload = () => {
+        articleViewsWrap.hidden = false;
+        if (articleViewsDot) articleViewsDot.hidden = false;
+      };
+      articleViewsImg.onerror = () => {
+        articleViewsWrap.hidden = true;
+        if (articleViewsDot) articleViewsDot.hidden = true;
+      };
+      const badgeKey = encodeURIComponent(`evanhyd-blog-${slug}`);
+      articleViewsImg.src = `https://komarev.com/ghpvc/?username=${badgeKey}&label=Views&color=2563eb&style=flat`;
     }
 
     articleTags.innerHTML = (currentArticle.tags || [])

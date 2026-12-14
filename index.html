@@ -28,7 +28,7 @@
   </script>
 
   <!-- Site Styles (Zero External Dependencies, 100% Self-Contained) -->
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <!-- Reading Progress Bar (Active in Article View) -->
@@ -162,10 +162,10 @@
           <time id="article-date">Date</time>
           <span class="meta-dot">&bull;</span>
           <span id="article-reading-time">Reading Time</span>
-          <span class="meta-dot">&bull;</span>
-          <a id="article-views-link" class="article-views-badge" target="_blank" rel="noopener noreferrer" title="View stats">
+          <span id="article-views-dot" class="meta-dot" hidden>&bull;</span>
+          <span id="article-views-wrap" class="article-views-badge" hidden>
             <img id="article-views-img" alt="Views">
-          </a>
+          </span>
         </div>
 
         <div id="article-tags" class="article-tags-row"></div>
@@ -264,9 +264,9 @@
       <div class="footer-copy">
         &copy; <span id="current-year"></span> Evan He
       </div>
-      <a href="https://hits.sh/evanhyd.github.io/" class="article-views-badge" target="_blank" rel="noopener noreferrer" title="Site view stats">
-        <img src="https://hits.sh/evanhyd.github.io.svg?label=views&color=2563eb&labelColor=52525b" alt="Views">
-      </a>
+      <span class="article-views-badge">
+        <img src="https://komarev.com/ghpvc/?username=evanhyd-blog&label=Views&color=2563eb&style=flat" alt="Views" onerror="this.parentElement.hidden=true">
+      </span>
     </div>
   </footer>
 
@@ -286,6 +286,6 @@
   <script src="lib/prism.min.js"></script>
   
   <!-- Application Script -->
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
