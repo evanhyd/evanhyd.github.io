@@ -32,6 +32,8 @@
   const articleTitle = document.getElementById('article-title');
   const articleDate = document.getElementById('article-date');
   const articleReadingTime = document.getElementById('article-reading-time');
+  const articleViewsLink = document.getElementById('article-views-link');
+  const articleViewsImg = document.getElementById('article-views-img');
   const articleTags = document.getElementById('article-tags');
   const articleBody = document.getElementById('article-body');
   const tocNav = document.getElementById('table-of-contents');
@@ -51,50 +53,56 @@
   }
 
   /* ==========================================================================
-     1. Theme Switcher (System / Light / Dark)
+     1. Theme Switcher (Default: Dark -> Light -> System)
      ========================================================================== */
   function initTheme() {
     const meta = document.querySelector('meta[name="color-scheme"]');
-    let stored = localStorage.getItem('color-scheme');
+    const stored = localStorage.getItem('color-scheme');
+
+    function normalizeTheme(val) {
+      if (val === 'light') return 'light';
+      if (val === 'system' || val === 'light dark') return 'system';
+      return 'dark';
+    }
 
     function applyTheme(theme) {
-      if (theme === 'dark') {
-        meta.content = 'dark';
-        document.documentElement.setAttribute('data-theme-active', 'dark');
-        if (themeLabel) themeLabel.textContent = 'Dark';
-      } else if (theme === 'light') {
+      const normalized = normalizeTheme(theme);
+      if (normalized === 'light') {
         meta.content = 'light';
         document.documentElement.setAttribute('data-theme-active', 'light');
         if (themeLabel) themeLabel.textContent = 'Light';
-      } else {
+        if (themeToggleBtn) themeToggleBtn.title = 'Theme: Light (click for System)';
+      } else if (normalized === 'system') {
         meta.content = 'light dark';
         document.documentElement.setAttribute('data-theme-active', 'system');
-        if (themeLabel) themeLabel.textContent = 'Auto';
+        if (themeLabel) themeLabel.textContent = 'System';
+        if (themeToggleBtn) themeToggleBtn.title = 'Theme: System (click for Dark)';
+      } else {
+        meta.content = 'dark';
+        document.documentElement.setAttribute('data-theme-active', 'dark');
+        if (themeLabel) themeLabel.textContent = 'Dark';
+        if (themeToggleBtn) themeToggleBtn.title = 'Theme: Dark (click for Light)';
       }
       if (viewAbout && !viewAbout.hidden) {
         loadLichessGame();
       }
     }
 
-    applyTheme(stored || 'system');
+    applyTheme(stored || 'dark');
 
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener('click', () => {
-        const current = localStorage.getItem('color-scheme');
+        const current = normalizeTheme(localStorage.getItem('color-scheme') || 'dark');
         let next;
-        if (!current || current === 'light dark') {
-          next = 'dark';
-        } else if (current === 'dark') {
+        if (current === 'dark') {
           next = 'light';
-        } else {
+        } else if (current === 'light') {
           next = 'system';
+        } else {
+          next = 'dark';
         }
 
-        if (next === 'system') {
-          localStorage.removeItem('color-scheme');
-        } else {
-          localStorage.setItem('color-scheme', next);
-        }
+        localStorage.setItem('color-scheme', next);
         applyTheme(next);
       });
     }
@@ -102,13 +110,13 @@
     // Cross-tab sync
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme') {
-        applyTheme(e.newValue || 'system');
+        applyTheme(e.newValue || 'dark');
       }
     });
 
     // OS matchMedia listener
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (!localStorage.getItem('color-scheme')) {
+      if (normalizeTheme(localStorage.getItem('color-scheme') || 'dark') === 'system') {
         applyTheme('system');
       }
     });
@@ -282,6 +290,12 @@
     articleDate.textContent = currentArticle.date ? formatFullDate(currentArticle.date) : 'Recently';
     articleReadingTime.textContent = currentArticle.readingTime || '2 min read';
 
+    if (articleViewsLink && articleViewsImg) {
+      const encodedSlug = encodeURIComponent(slug);
+      articleViewsLink.href = `https://hits.sh/evanhyd.github.io/articles/${encodedSlug}/`;
+      articleViewsImg.src = `https://hits.sh/evanhyd.github.io/articles/${encodedSlug}.svg?label=views&color=2563eb&labelColor=52525b`;
+    }
+
     articleTags.innerHTML = (currentArticle.tags || [])
       .map(t => `<span class="badge-tag">${escapeHtml(t)}</span>`)
       .join('');
@@ -302,8 +316,9 @@
       const html = marked.parse(cleanMarkdown);
       articleBody.innerHTML = html;
 
-      // Code blocks & TOC
+      // Code blocks, zoomable images & TOC
       enhanceCodeBlocks();
+      enhanceImages();
       buildTableOfContents();
       setupNextPrevNavigation(slug);
 
@@ -627,7 +642,74 @@
     }
   }
 
+  /* ==========================================================================
+     Image Zoom Lightbox
+     ========================================================================== */
+  const lightboxDialog = document.getElementById('image-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+
+  function openLightbox(img) {
+    if (!lightboxDialog || !lightboxImg) return;
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    if (lightboxCaption) {
+      if (img.alt && img.alt.trim()) {
+        lightboxCaption.textContent = img.alt.trim();
+        lightboxCaption.hidden = false;
+      } else {
+        lightboxCaption.textContent = '';
+        lightboxCaption.hidden = true;
+      }
+    }
+    lightboxDialog.showModal();
+  }
+
+  function initImageLightbox() {
+    if (!lightboxDialog) return;
+
+    if (lightboxImg) {
+      lightboxImg.addEventListener('click', () => lightboxDialog.close());
+    }
+
+    // Fallback light-dismiss for browsers without native closedby="any" support (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      lightboxDialog.addEventListener('click', (event) => {
+        if (event.target !== lightboxDialog) return;
+        const rect = lightboxDialog.getBoundingClientRect();
+        const isDialogContent = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!isDialogContent) {
+          lightboxDialog.close();
+        }
+      });
+    }
+  }
+
+  function enhanceImages() {
+    const imgs = articleBody.querySelectorAll('img');
+    imgs.forEach(img => {
+      if (img.closest('a')) return;
+      img.classList.add('zoomable-img');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `Zoom image: ${img.alt}` : 'Zoom image');
+      img.addEventListener('click', () => openLightbox(img));
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(img);
+        }
+      });
+    });
+  }
+
   // Initialize
   initTheme();
+  initImageLightbox();
   loadArticles();
 })();

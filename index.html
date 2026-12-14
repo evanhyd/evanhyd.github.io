@@ -5,23 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Evan He | Systems, C++, & Engineering Notes</title>
   <meta name="description" content="Personal blog of Evan He: Software Engineering, Cat Lover, Pseudo-Value Investor. Welcome to my box. I am not an NPC.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   
   <!-- Prevent Flash of Unstyled Theme (FOUC) -->
   <script>
     (function() {
       try {
-        const theme = localStorage.getItem("color-scheme") || "light dark";
-        document.querySelector('meta[name="color-scheme"]').content = theme;
-        if (theme === 'dark') document.documentElement.setAttribute('data-theme-active', 'dark');
-        else if (theme === 'light') document.documentElement.setAttribute('data-theme-active', 'light');
-        else document.documentElement.setAttribute('data-theme-active', 'system');
+        const stored = localStorage.getItem("color-scheme") || "dark";
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (stored === 'light') {
+          meta.content = 'light';
+          document.documentElement.setAttribute('data-theme-active', 'light');
+        } else if (stored === 'system' || stored === 'light dark') {
+          meta.content = 'light dark';
+          document.documentElement.setAttribute('data-theme-active', 'system');
+        } else {
+          meta.content = 'dark';
+          document.documentElement.setAttribute('data-theme-active', 'dark');
+        }
       } catch (e) {}
     })();
   </script>
 
   <!-- Site Styles (Zero External Dependencies, 100% Self-Contained) -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <!-- Reading Progress Bar (Active in Article View) -->
@@ -49,8 +56,11 @@
           </svg>
         </a>
 
-        <!-- Sleek Theme Toggle -->
-        <button id="theme-toggle-btn" class="theme-btn" aria-label="Toggle theme" title="Toggle theme (System / Light / Dark)">
+        <!-- Sleek Theme Toggle (Dark -> Light -> System) -->
+        <button id="theme-toggle-btn" class="theme-btn" aria-label="Toggle theme" title="Theme: Dark (click for Light)">
+          <svg class="theme-icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
           <svg class="theme-icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -62,10 +72,12 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <svg class="theme-icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          <svg class="theme-icon icon-system" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
-          <span id="theme-label" class="sr-only">Auto</span>
+          <span id="theme-label" class="sr-only">Dark</span>
         </button>
       </nav>
     </div>
@@ -150,6 +162,10 @@
           <time id="article-date">Date</time>
           <span class="meta-dot">&bull;</span>
           <span id="article-reading-time">Reading Time</span>
+          <span class="meta-dot">&bull;</span>
+          <a id="article-views-link" class="article-views-badge" target="_blank" rel="noopener noreferrer" title="View stats">
+            <img id="article-views-img" alt="Views">
+          </a>
         </div>
 
         <div id="article-tags" class="article-tags-row"></div>
@@ -248,11 +264,22 @@
     </div>
   </footer>
 
+  <!-- Image Zoom Lightbox Dialog -->
+  <dialog id="image-lightbox" class="image-lightbox" closedby="any" aria-label="Zoomed image preview">
+    <form method="dialog" class="lightbox-close-form">
+      <button type="submit" class="lightbox-close" aria-label="Close zoomed image">&times;</button>
+    </form>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption" class="lightbox-caption" hidden></figcaption>
+    </figure>
+  </dialog>
+
   <!-- Local Self-Contained Libraries (Zero External CDNs/Network Requests) -->
   <script src="lib/marked.min.js"></script>
   <script src="lib/prism.min.js"></script>
   
   <!-- Application Script -->
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

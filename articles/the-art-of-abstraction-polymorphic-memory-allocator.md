@@ -1,5 +1,5 @@
 ---
-title: "The Art of Abstraction — Polymorphic Memory Allocator"
+title: "The Art of Abstraction - Polymorphic Memory Allocator"
 date: 2025-09-27
 tags: ["C++", "Software Engineering"]
 summary: "I’ve been developing my own data structure library for years, recently renamed to the [Flow Library](https://github.com/evanhyd/DataStructure). While I’ve made steady improvements, most of my conta..."
@@ -7,7 +7,7 @@ summary: "I’ve been developing my own data structure library for years, recent
 
 I’ve been developing my own data structure library for years, recently renamed to the [Flow Library](https://github.com/evanhyd/DataStructure). While I’ve made steady improvements, most of my containers are missing key features, such as support for custom memory allocators.
 
-![My old custom vector implementation](https://cdn-images-1.medium.com/max/716/1*jRqtf4Ossy5mhnaGvbPipQ.png)
+![My old custom vector implementation](Image/the-art-of-abstraction-polymorphic-memory-allocator/01.png)
 *My old custom vector implementation*
 
 This is a snippet from my custom vector implementation. In retrospect, there are numerous problems with my interface and implementation design.
@@ -47,7 +47,7 @@ OuterVec nestedVec;
 
 From the implementation perspective, my vector’s memory expansion algorithm is badly designed. It always doubles the capacity just like GCC’s vector as of 2025.
 
-![Memory usage visualization. The 4th expansion takes 8 units of memory.](https://cdn-images-1.medium.com/max/464/1*Du6N3oiHAS7Ml435SEb0Dg.png)
+![Memory usage visualization. The 4th expansion takes 8 units of memory.](Image/the-art-of-abstraction-polymorphic-memory-allocator/02.png)
 *Memory usage visualization. The 4th expansion takes 8 units of memory.*
 
 This means that the next requested memory block is always greater in size than the sum of all previously released blocks. Thus, the container will never be able to reuse those blocks! Other implementations like MSVC or Folly use a growth rate of 1.5 (close to the golden ratio) to resolve this issue.
@@ -58,7 +58,7 @@ With all these concerns in mind, I want my new container designs to avoid these 
 
 The first step is choosing a memory allocator model. Prior to C++11, memory allocators were required to be stateless, though this constraint was later relaxed as it was too limiting. For the sake of simplicity and flexibility, I ended up with the Polymorphic Allocator **similar** to Bloomberg’s [BDE/BSL](https://github.com/bloomberg/bde)’s implementation.
 
-![Polymorphic Allocator](https://cdn-images-1.medium.com/max/688/1*Qx6LpD7ydMsgzqGTaAliNA.png)
+![Polymorphic Allocator](Image/the-art-of-abstraction-polymorphic-memory-allocator/03.png)
 *Polymorphic Allocator*
 
 This allocator model contains two major interfaces: A Polymorphic Allocator, and a Polymorphic Memory Resource.

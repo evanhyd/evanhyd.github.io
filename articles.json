@@ -1,5 +1,19 @@
 [
   {
+    "slug": "chess-engine-time-management",
+    "title": "Exponential Decaying and The Wasted Time in KittyEngineV5",
+    "summary": "Why the classic max(remainingTime * 0.05, increment) chess engine time management formula wastes base time on high-increment controls, and how a small fix solves it.",
+    "date": "2026-12-13",
+    "tags": [
+      "C++",
+      "Software Engineering",
+      "Chess Engine",
+      "Performance"
+    ],
+    "readingTime": "3 min read",
+    "file": "articles/chess-engine-time-management.md"
+  },
+  {
     "slug": "kittyengine-development-timeline",
     "title": "KittyEngine Development Timeline",
     "summary": "Chronological feature development timeline across all generations of the KittyEngine chess engine (V1 through V5).",
@@ -28,7 +42,7 @@
   },
   {
     "slug": "the-art-of-abstraction-polymorphic-memory-allocator",
-    "title": "The Art of Abstraction — Polymorphic Memory Allocator",
+    "title": "The Art of Abstraction - Polymorphic Memory Allocator",
     "summary": "I’ve been developing my own data structure library for years, recently renamed to the [Flow Library](https://github.com/evanhyd/DataStructure). While I’ve made steady improvements, most of my conta...",
     "date": "2025-09-27",
     "tags": [
@@ -51,7 +65,7 @@
   },
   {
     "slug": "the-art-of-abstraction-simulate-go-interfaces-via-type-erasu",
-    "title": "The Art of Abstraction — Simulate Go interfaces via type erasure",
+    "title": "The Art of Abstraction - Simulate Go interfaces via type erasure",
     "summary": "In the Go programming language, a class satisfies an interface if it implements all its functions. How can we simulate this structural typing in C++ via type erasure?",
     "date": "2025-01-27",
     "tags": [
@@ -64,7 +78,7 @@
   },
   {
     "slug": "the-art-of-abstraction-spoof-stl-with-custom-iterator",
-    "title": "The Art of Abstraction — Spoof STL with custom iterator",
+    "title": "The Art of Abstraction - Spoof STL with custom iterator",
     "summary": "Spoofing C++ STL binary search algorithms across large continuous search spaces with custom iterator abstractions.",
     "date": "2024-08-04",
     "tags": [

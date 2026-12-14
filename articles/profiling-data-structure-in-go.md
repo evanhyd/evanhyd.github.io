@@ -158,7 +158,7 @@ var ptr *int // 1 word
 ptr = new(int) // 1 word
 ```
 
-![https://en.wikipedia.org/wiki/Heap_(data_structure)](https://cdn-images-1.medium.com/max/695/1*T3jf6_XJUs8XqrR7JHktBA.png)
+![https://en.wikipedia.org/wiki/Heap_(data_structure)](Image/profiling-data-structure-in-go/01.png)
 *https://en.wikipedia.org/wiki/Heap_(data_structure)*
 
 Despite both Binary Heap and Binomial Heap having the same time complexity for the Push/Insert and Pop/DeleteMax operators, one would expect that Binomial Heap, which uses a tree structure under the hood would have a much higher constant, and therefore runs slower than the Binary Heap that uses a contiguous array.
@@ -248,7 +248,7 @@ BenchmarkBinaryHeap_Pop_Small-16         7766276             272.3 ns/op
 BenchmarkBinaryHeap_Pop_Big-16           1000000              1597 ns/op
 ```
 
-![](https://cdn-images-1.medium.com/max/312/1*8lsc7WDIEELmXlrWSEhKpg.png)
+![](Image/profiling-data-structure-in-go/02.png)
 
 We can then check out the result using pprof:
 

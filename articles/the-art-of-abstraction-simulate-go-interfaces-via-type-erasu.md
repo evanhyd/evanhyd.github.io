@@ -1,5 +1,5 @@
 ---
-title: "The Art of Abstraction — Simulate Go interfaces via type erasure"
+title: "The Art of Abstraction - Simulate Go interfaces via type erasure"
 date: 2025-01-27
 tags: ["C++", "Go", "Software Engineering"]
 summary: "In the Go programming language, a class satisfies an interface if it implements all its functions. How can we simulate this structural typing in C++ via type erasure?"
@@ -80,7 +80,7 @@ void spin(User& user) {
 
 Unfortunately, all these classes don’t share any base class, because they were implemented by the engineers from the last century.
 
-![xkcd: Dependency](https://cdn-images-1.medium.com/max/385/0*GMTgHjPriWmGHBXJ.png)
+![xkcd: Dependency](Image/the-art-of-abstraction-simulate-go-interfaces-via-type-erasu/01.png)
 *xkcd: Dependency*
 
 Yet, Alice must put them into a single queue as the ticket requirement suggests. Fortunately, all these classes implement the same void execute(User&) method. This is where type erasure comes to rescue.

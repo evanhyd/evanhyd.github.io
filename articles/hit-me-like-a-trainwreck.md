@@ -5,18 +5,18 @@ tags: ["C++", "Software Engineering", "School"]
 summary: "Reflections on CS 452 (Real-Time Programming) at the University of Waterloo: building an RTOS from scratch, interfacing with CAN bus, and multi-train coordination."
 ---
 
-![](https://cdn-images-1.medium.com/max/1024/1*mdWtC2jmSJznrd8AiAfQpQ.jpeg)
+![](Image/hit-me-like-a-trainwreck/01.jpg)
 
-2026 January 5th, I took the [**CS 452 — Real-Time Programming**](https://uwflow.com/course/cs452) in my last year of Software Engineering program at University of Waterloo. The course involves implementing a real-time operating system from scratch, modules that interface with CAN bus network, and a system to coordinate multiple trains with extremely limited information.
+2026 January 5th, I took the [**CS 452 - Real-Time Programming**](https://uwflow.com/course/cs452) in my last year of Software Engineering program at University of Waterloo. The course involves implementing a real-time operating system from scratch, modules that interface with CAN bus network, and a system to coordinate multiple trains with extremely limited information.
 
 CS452 is one of the big three CS courses along with Graphics and Compiler courses that are notorious for their difficulties and workloads. Here’s an image of an Excel sheet that my classmate used to track the time spent on the labs.
 
-![Time we are never going to recover from](https://cdn-images-1.medium.com/max/1024/0*sch1ylYKjpw-pLvK.png)
+![Time we are never going to recover from](Image/hit-me-like-a-trainwreck/02.png)
 *Time we are never going to recover from*
 
 Note the time entries for TC2 and the final project are missing, but the cumulative time amounts to a bit more than 700 hours over 4 months. TC2 (controlling multiple trains) and the final projects (PACMAN) were exponentially harder than TC1 (controlling one train) as we had to overhaul the entire train control system to coordinate multiple trains and avoid collisions. Before the readers jump to the conclusion of “What’s so hard about this? Just put on a mutex and run Dijkstra/BFS/[Insert your ICPC/undergrad graph algorithms here]”, please allow me to tell you the story from the very very beginning of how this dumpster fire started.
 
-![KittyKernel User Interface](https://cdn-images-1.medium.com/max/1024/1*OCHunHmSRuaWqigqYFQFTw.png)
+![KittyKernel User Interface](Image/hit-me-like-a-trainwreck/03.png)
 *KittyKernel User Interface*
 
 ## Why am I taking these courses?
@@ -27,12 +27,12 @@ To learn more about real-time programming and pushing myself to the limits and s
 
 The first assignment familiarizes students with the basic functionality of the Raspberry Pi, its ARM CPU, and the train controller, while learning techniques for handling asynchronous events by polling. This requires students to read through Raspberry Pi 4 Model B specs, Broadcom BCM2711 handbook, Microchip MCP2515 CAN controller references, ARM Cortex-A72 manual, and an outdated Märklin CAN bus control protocol written in German, for the sake of parsing network packets and handling hardware signals or just printing messages on the screen.
 
-![cs2CAN-Protokoll-2_0.pdf](https://cdn-images-1.medium.com/max/832/1*RfIigdwmZV1DNgj13cPGrA.png)
+![cs2CAN-Protokoll-2_0.pdf](Image/hit-me-like-a-trainwreck/04.png)
 *cs2CAN-Protokoll-2_0.pdf*
 
 However, the TRUE purpose of assignment A0 is to weed out people who were unsure if they could commit until the end. More than half of the cohort typically drop out by the end of the first week, then more to go. On a positive side, the classroom feels less cluttering.
 
-![](https://cdn-images-1.medium.com/max/1024/1*-g6mZ6vqsrCNdaENFuH7Ig.png)
+![](Image/hit-me-like-a-trainwreck/05.png)
 
 By the end of A0, I had a basic program with graphical user interface that allows me to send command to change the track switches, trains’ speed/direction, and monitor the physical train track’s sensor states etc. See the “KittyKernel User Interface” image above, but only the left part of the screen.
 
@@ -89,7 +89,7 @@ The kernel creates a task with the following procedure:
 1. Allocate a task id using TidAllocator. Internally it uses a stack data structure to track the freed task id. A task id consists of a generation number, and an index range from 0–127.
 2. Allocate a stack frame implicitly by indexing into an array of 128 pre-reserved stack frames with the allocated task id.
 3. Allocate a TaskDescriptor meta class implicitly by indexing into an array of 128 pre-reserved TaskDescriptors with the allocated task id.
-4. Pretend the beginning of the stack frame already contains the task context, including registers x0 — x30, ESR_EL1, SPSR_EL1, ELR_EL1.
+4. Pretend the beginning of the stack frame already contains the task context, including registers x0  -  x30, ESR_EL1, SPSR_EL1, ELR_EL1.
 5. Initialize the link register to the Exit() system call, ELR_EL1 to the function entry, and all other registers to 0.
 6. Initialize the TaskDescriptor’s fields, and enqueue into the scheduler queue.
 
@@ -105,7 +105,7 @@ We adopted the “temporary stack” kernel design, where the kernel acts as an 
 6. The task scheduler then picks the next task based on the priority in a multi-level round robin format.
 7. Context switches to the next scheduled task by temporarily switching to EL0 stack pointer, and pops the context registers from the task’s stack. Set ELR_EL1 to the PC to jump to the address with ERET.
 
-![A example of syscall](https://cdn-images-1.medium.com/max/707/1*GrCDzwgiV7hoev3hqO6kqw.png)
+![A example of syscall](Image/hit-me-like-a-trainwreck/06.png)
 *A example of syscall*
 
 ## K2
@@ -199,13 +199,13 @@ A new entry to the vector table is added alongside the existing syscall entry fo
 
 For example, the Clock Server AwaitEvent(TimerSignalEventId) and places itself in a queue. When the hardware fires the timer signal, the OS context switches into the kernel, checks the event type by id, and notifies all the tasks waiting in the queue.
 
-![](https://cdn-images-1.medium.com/max/889/0*pZXZLGrQUDvEDXnl.jpg)
+![](Image/hit-me-like-a-trainwreck/07.jpg)
 
 ## K4
 
 In the final part of the kernel development, we implemented IO servers that uses event-driven architecture to send/receive data to the GUI or CAN buses. This replaced nearly all the codes written in A0 (lmao). The final architecture looks something like this:
 
-![](https://cdn-images-1.medium.com/max/808/1*M3FP8Pp5GGiql4-ua8N_GA.png)
+![](Image/hit-me-like-a-trainwreck/08.png)
 
 The operating system implementation later was proven to be **extremely solid** thanks to the defensive programming styles with lots of assertions and test cases (?).
 
@@ -252,7 +252,7 @@ void init_tracka(track_node *track) {
   // More codes to go.
 ```
 
-![](https://cdn-images-1.medium.com/max/1024/0*mVy3MxY_TbUhtXgi.png)
+![](Image/hit-me-like-a-trainwreck/09.png)
 
 In our first iteration, we attempt to model the train and the train track as follows:
 
@@ -385,12 +385,12 @@ When a routing request arrives, the train enters FindingPath state. Once the tra
 
 This is by far the most challenging problem that almost no team solved perfectly. Remember the Dijkstra algorithm I mentioned in the path finding system earlier? If you ctrl c/v it from the textbook, then it simply will not work. The classic Dijkstra treats all the vertices as a single point with no physical volume. But guess what? The toy train manufactured by Märklin is a real physical object in real life with real volume (the last time I checked). Imagine a train locates at the left side with the destination at the right side, and a crossway in the middle. If we don’t take train’s length into account, then the second half of the train will lie on the intersection and cause potential collision.
 
-![AI Illustration](https://cdn-images-1.medium.com/max/1024/1*YaZMbksoS2KJ4Yu9IXp-OA.jpeg)
+![AI Illustration](Image/hit-me-like-a-trainwreck/10.jpg)
 *AI Illustration*
 
 Similarly, if the train stops on a branch (a branch has a magnetic switch underneath that changes the direction), then the switch can physically topple a train or tilt the train to cause it having a multi-track drifting.
 
-![](https://cdn-images-1.medium.com/max/680/0*SJ6143kh0lsBMz4X)
+![](Image/hit-me-like-a-trainwreck/11.jpg)
 
 In our implementation, we checked the train segment before and after. If there’s a branch in front of the destination, then we stop the train ahead of the time with a safety margin. If there’s a branch behind the destination, then we overshoot the train by a safety margin.
 
@@ -398,15 +398,15 @@ In our implementation, we checked the train segment before and after. If there�
 
 **BUT! BUT! BUT!** These are all based on the assumption that if we know the exact kinematics state of the train. And we don’t! All the train models accelerate non-linearly at a different rate and require different time to reach different terminal speed. Every train is different, some are like Lightning McQueen that speeds up and slowdown in no time, and some are like me on Weekend who barely touch grass outside. In addition, the train track was being abused by students 24x7, and the train and tracks components literally broke down into pieces before the students did.
 
-![](https://cdn-images-1.medium.com/max/364/1*RE4ADCetbxASAspZlBszyQ.png)
+![](Image/hit-me-like-a-trainwreck/12.png)
 
-![](https://cdn-images-1.medium.com/max/351/1*i3V9ojPJu1Q_sYP2AoAOhw.png)
+![](Image/hit-me-like-a-trainwreck/13.png)
 
-![](https://cdn-images-1.medium.com/max/375/1*xpIbuFADwpXj0wivvDIJCQ.png)
+![](Image/hit-me-like-a-trainwreck/14.png)
 
 As results, a train often fails to stop in time and trespass into a train segment that it did not reserve in the Pathfinding system. The solution to recover from these erroneous states aren’t trivial either. You can’t simply just rewind the trespassing train back to the previous train segment, because that train segment’s ownership was released and other train can arrive and occupy there, which forces us to rewind that train as well and cause a chain reaction. We tried to improve our measurement data, upgrade the physics model from high school level to undergrad level, change the trespassing detection algorithm, but none of them work well enough to prevent the train from crashing before the 5 mins running time landmark. These types of reliability/robustness issues took up &gt; 80% of our time.
 
-![The Meme Window That Peak Into The Hell](https://cdn-images-1.medium.com/max/1024/0*O7SxORcoEVEusnK_.jpg)
+![The Meme Window That Peak Into The Hell](Image/hit-me-like-a-trainwreck/15.jpg)
 *The Meme Window That Peak Into The Hell*
 
 We did, however, eventually came up with a relatively more reliable method to recover from the error that worked a lot better and was sufficient enough for TC2 lab demo evaluations: When we detect any trespassing error, reset the entire system and reroute all trains from scratch. Who could have thought sometimes the simplest and the stupidest method works the best, huh? By the time we finished TC2, the code size has grown to over 10k lines of code with considerably more complex Train modelling codes.
@@ -531,7 +531,7 @@ Friend Made: Everyone in the class.
 
 Some students funded a Märklin train with a steam engine, and donated to the train lab. This thing apparently costed $1000.
 
-![](https://cdn-images-1.medium.com/max/1024/1*9at9rbYQseU1XT4dqRmTnQ.jpeg)
+![](Image/hit-me-like-a-trainwreck/16.jpg)
 
 [https://medium.com/media/b3ada022879e9bc1c28e4e2e47e46bc2/href](https://medium.com/media/b3ada022879e9bc1c28e4e2e47e46bc2/href)
 
