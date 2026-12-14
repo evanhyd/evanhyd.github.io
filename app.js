@@ -86,6 +86,7 @@
       if (viewAbout && !viewAbout.hidden) {
         loadLichessGame();
       }
+      updateGiscusTheme();
     }
 
     applyTheme(stored || 'dark');
@@ -316,11 +317,12 @@
       const html = marked.parse(cleanMarkdown);
       articleBody.innerHTML = html;
 
-      // Code blocks, zoomable images & TOC
+      // Code blocks, zoomable images, TOC & comments
       enhanceCodeBlocks();
       enhanceImages();
       buildTableOfContents();
       setupNextPrevNavigation(slug);
+      loadGiscusComments(slug);
 
     } catch (err) {
       console.error(err);
@@ -640,6 +642,50 @@
     } catch (e) {
       return dateStr;
     }
+  }
+
+  /* ==========================================================================
+     Giscus Comments (GitHub Discussions)
+     ========================================================================== */
+  function getGiscusTheme() {
+    const active = document.documentElement.getAttribute('data-theme-active') || 'dark';
+    if (active === 'light') return 'noborder_light';
+    if (active === 'dark') return 'noborder_dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'noborder_dark' : 'noborder_light';
+  }
+
+  function updateGiscusTheme() {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: getGiscusTheme() } } },
+      'https://giscus.app'
+    );
+  }
+
+  function loadGiscusComments(slug) {
+    const container = document.getElementById('article-comments');
+    if (!container) return;
+
+    container.innerHTML = '';
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', 'evanhyd/evanhyd.github.io');
+    script.setAttribute('data-repo-id', 'R_kgDOVdyaKA');
+    script.setAttribute('data-category', 'General');
+    script.setAttribute('data-category-id', 'DIC_kwDOVdyaKM4DNaXS');
+    script.setAttribute('data-mapping', 'specific');
+    script.setAttribute('data-term', slug);
+    script.setAttribute('data-strict', '1');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', getGiscusTheme());
+    script.setAttribute('data-lang', 'en');
+    script.setAttribute('data-loading', 'lazy');
+    container.appendChild(script);
   }
 
   /* ==========================================================================

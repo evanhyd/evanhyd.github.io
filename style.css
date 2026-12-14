@@ -1092,6 +1092,13 @@ dialog.image-lightbox::backdrop {
   color: var(--text-primary);
 }
 
+/* Giscus Comments */
+.article-comments {
+  margin: 2.5rem 0 3.5rem 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
 /* ==========================================================================
    About Page View
    ========================================================================== */
