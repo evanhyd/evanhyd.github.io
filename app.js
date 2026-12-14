@@ -303,8 +303,8 @@
         articleViewsWrap.hidden = true;
         if (articleViewsDot) articleViewsDot.hidden = true;
       };
-      const badgeKey = encodeURIComponent(`evanhyd-blog-${slug}`);
-      articleViewsImg.src = `https://komarev.com/ghpvc/?username=${badgeKey}&label=Views&color=2563eb&style=flat`;
+      const pagePath = encodeURIComponent(`https://evanhyd.github.io/articles/${slug}`);
+      articleViewsImg.src = `https://api.visitorbadge.io/api/visitors?path=${pagePath}&label=views&labelColor=%2352525b&countColor=%232563eb`;
     }
 
     articleTags.innerHTML = (currentArticle.tags || [])
