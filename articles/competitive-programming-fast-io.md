@@ -46,6 +46,5 @@ T Read() {
 }
 ```
 
-### Notice the bit shift multiplication trick:
-
-`(x << 3) + (x << 1)` computes $8x + 2x = 10x$ without invoking integer multiplication!
+**Edit in 2026:**  
+Looking back, this bit shift multiplication "optimization" is almost strictly worse than what the compiler can optimize to.
