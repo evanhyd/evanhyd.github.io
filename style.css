@@ -275,6 +275,12 @@ a {
   color: var(--text-muted);
 }
 
+.intro-meta {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+}
+
 .intro-links {
   display: flex;
   align-items: center;
