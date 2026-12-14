@@ -1,5 +1,5 @@
 ---
-title: "Hit me like a trainwreck"
+title: "Hit me like a trainwreck 🚂"
 date: 2026-08-28
 tags: ["C++", "Software Engineering", "School"]
 summary: "Reflections on CS 452 (Real-Time Programming) at the University of Waterloo: building an RTOS from scratch, interfacing with CAN bus, and multi-train coordination."
@@ -533,7 +533,19 @@ Some students funded a Märklin train with a steam engine, and donated to the tr
 
 ![](Image/hit-me-like-a-trainwreck/16.jpg)
 
-[https://medium.com/media/b3ada022879e9bc1c28e4e2e47e46bc2/href](https://medium.com/media/b3ada022879e9bc1c28e4e2e47e46bc2/href)
+<div class="embed-frame-wrapper video-embed">
+  <iframe
+    src="https://www.youtube.com/embed/ge_d5rJWvyM"
+    title="CS 452 KittyKernel Demo"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    loading="lazy">
+  </iframe>
+</div>
+
+[Watch on YouTube](https://www.youtube.com/watch?v=ge_d5rJWvyM)
 
 ---
 *Originally published on [Medium](https://unboxthecat.medium.com/hit-me-like-a-trainwreck-adb6ae221abf?source=rss-1992b6042956------2) on August 28, 2026.*

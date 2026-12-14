@@ -29,7 +29,7 @@
   },
   {
     "slug": "hit-me-like-a-trainwreck",
-    "title": "Hit me like a trainwreck",
+    "title": "Hit me like a trainwreck 🚂",
     "summary": "Reflections on CS 452 (Real-Time Programming) at the University of Waterloo: building an RTOS from scratch, interfacing with CAN bus, and multi-train coordination.",
     "date": "2026-08-28",
     "tags": [
@@ -37,7 +37,7 @@
       "Software Engineering",
       "School"
     ],
-    "readingTime": "21 min read",
+    "readingTime": "22 min read",
     "file": "articles/hit-me-like-a-trainwreck.md"
   },
   {

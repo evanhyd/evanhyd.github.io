@@ -811,6 +811,14 @@ a {
   border: none;
 }
 
+.embed-frame-wrapper.video-embed {
+  aspect-ratio: 16 / 9;
+}
+
+.embed-frame-wrapper.video-embed iframe {
+  height: 100%;
+}
+
 /* ==========================================================================
    Image Zoom Lightbox (<dialog closedby="any">)
    ========================================================================== */
